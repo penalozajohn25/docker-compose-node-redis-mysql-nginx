@@ -1,0 +1,63 @@
+name: docker-compose-example1
+services: 
+  nginx-proxy:
+    networks:
+        - net1
+    depends_on:
+      web-node:
+        condition: service_started
+    image: nginx:1.27-alpine
+    container_name: nginx-proxy-container
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+  web-node:
+    networks:
+        - net1
+        - net2
+    depends_on:
+      cache-redis:
+        condition: service_started
+        restart: true
+      db:
+        condition: service_healthy
+        restart: true
+    build: 
+      context: ./app
+      dockerfile: Dockerfile
+    deploy:
+      replicas: 2
+  cache-redis:
+    networks:
+        - net2
+    image: redis:7-alpine
+    container_name: cache-redis-container
+    ports:
+      - "6379:6379"
+  db:
+    networks:
+        - net2
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    image: mysql:${TAG}
+    container_name: db-mysql-container
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${DB_PORT}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
+
+networks:
+  net1:
+  net2:

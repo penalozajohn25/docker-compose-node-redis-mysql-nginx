@@ -1,0 +1,16 @@
+{
+  "name": "compose_example",
+  "version": "1.0.0",
+  "description": "docker compose example",
+  "license": "ISC",
+  "author": "John Peñaloza",
+  "type": "commonjs",
+  "main": "app-redis.js",
+  "scripts": {
+    "test": "npm run dev"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "redis": "^4.7.1"
+  }
+}
